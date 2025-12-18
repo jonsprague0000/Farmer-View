@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Switch, Route, useLocation } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -11,27 +11,16 @@ import ProfilePage from "@/pages/profile";
 import RequestDetailPage from "@/pages/request-detail";
 import NewRequestPage from "@/pages/new-request";
 
-// Mock Data - Real GPS Coordinates from Different US Locations
-const INITIAL_REQUESTS = [
-  { date: "2024-06-01", id: "SO1001", status: "Complete", name: "Hank Dawson", notes: "Gate code is 1234#", location: "34.0522° N, 118.2437° W" },
-  { date: "2024-07-02", id: "SO1002", status: "Complete", name: "Sarah Martinez", notes: "Left gate open", location: "40.7128° N, 74.0060° W" },
-  { date: "2023-06-05", id: "SO1003", status: "Complete", name: "John Smith", notes: "Standard pickup", location: "41.8781° N, 87.6298° W" },
-  { date: "2024-08-15", id: "SO1004", status: "Pending", name: "Emma Wilson", notes: "Call before arrival", location: "47.6062° N, 122.3321° W" },
-  { date: "2024-08-20", id: "SO1005", status: "Scheduled", name: "Michael Chen", notes: "Evening pickup", location: "37.7749° N, 122.4194° W" },
-  { date: "2024-09-01", id: "SO1006", status: "Complete", name: "Jessica Lee", notes: "Large order", location: "33.7490° N, 84.3880° W" },
-  { date: "2024-09-05", id: "SO1007", status: "Pending", name: "Robert Garcia", notes: "Same as usual", location: "28.5421° N, 81.3723° W" },
-  { date: "2024-09-10", id: "SO1008", status: "Scheduled", name: "Lisa Anderson", notes: "Early morning", location: "39.7392° N, 104.9903° W" },
-];
-
 interface AppContentProps {
   isLoggedIn: boolean;
   onLogin: () => void;
   onLogout: () => void;
   requests: any[];
   onAddRequest: (request: any) => void;
+  isLoading: boolean;
 }
 
-function AppContent({ isLoggedIn, onLogin, onLogout, requests, onAddRequest }: AppContentProps) {
+function AppContent({ isLoggedIn, onLogin, onLogout, requests, onAddRequest, isLoading }: AppContentProps) {
   const [location] = useLocation();
 
   if (!isLoggedIn && location !== "/login" && location !== "/") {
@@ -53,7 +42,27 @@ function AppContent({ isLoggedIn, onLogin, onLogout, requests, onAddRequest }: A
 
 function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [requests, setRequests] = useState(INITIAL_REQUESTS);
+  const [requests, setRequests] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  // Fetch requests from API on mount
+  useEffect(() => {
+    const fetchRequests = async () => {
+      try {
+        const res = await fetch("/api/requests");
+        if (res.ok) {
+          const data = await res.json();
+          setRequests(data);
+        }
+      } catch (error) {
+        console.error("Failed to fetch requests:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchRequests();
+  }, []);
 
   const handleLogin = () => {
     setIsLoggedIn(true);
@@ -77,6 +86,7 @@ function App() {
           onLogout={handleLogout}
           requests={requests}
           onAddRequest={handleAddRequest}
+          isLoading={isLoading}
         />
       </TooltipProvider>
     </QueryClientProvider>
