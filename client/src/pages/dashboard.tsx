@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -74,6 +74,7 @@ export default function Dashboard({ onLogout, requests: initialRequests }: Dashb
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [selectedRequestId, setSelectedRequestId] = useState<string | null>(null);
   const [isCreatingNew, setIsCreatingNew] = useState(false);
+  const [addressMap, setAddressMap] = useState<Record<string, string>>({});
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -110,6 +111,41 @@ export default function Dashboard({ onLogout, requests: initialRequests }: Dashb
       setSortOrder("asc");
     }
   };
+
+  // Geocode GPS coordinates to address
+  useEffect(() => {
+    if (selectedRequestId && !isCreatingNew) {
+      const request = requests.find(r => r.id === selectedRequestId);
+      if (request && request.location && !addressMap[request.location]) {
+        // Parse GPS coordinates like "34.0522° N, 118.2437° W"
+        const coordRegex = /(\d+\.\d+)°\s*([NS]),\s*(\d+\.\d+)°\s*([EW])/;
+        const match = request.location.match(coordRegex);
+        
+        if (match) {
+          const lat = parseFloat(match[1]) * (match[2] === 'S' ? -1 : 1);
+          const lon = parseFloat(match[3]) * (match[4] === 'W' ? -1 : 1);
+          
+          // Use Nominatim (OpenStreetMap) for reverse geocoding - free and no API key needed
+          fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`)
+            .then(res => res.json())
+            .then(data => {
+              const address = data.address?.city || data.address?.town || data.address?.county || "Address not found";
+              setAddressMap(prev => ({
+                ...prev,
+                [request.location]: address
+              }));
+            })
+            .catch(err => {
+              console.error('Geocoding error:', err);
+              setAddressMap(prev => ({
+                ...prev,
+                [request.location]: "Unable to fetch address"
+              }));
+            });
+        }
+      }
+    }
+  }, [selectedRequestId, isCreatingNew, requests, addressMap]);
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     setIsCreatingNew(true);
@@ -414,9 +450,19 @@ export default function Dashboard({ onLogout, requests: initialRequests }: Dashb
                         <div>
                           <Label className="text-sm font-medium text-muted-foreground flex items-center gap-2">
                             <MapPin className="h-4 w-4" />
-                            Location
+                            GPS Coordinates
                           </Label>
                           <p className="mt-1 font-mono text-sm">{req.location}</p>
+                        </div>
+                        <div>
+                          <Label className="text-sm font-medium text-muted-foreground">Address</Label>
+                          <p className="mt-1">
+                            {addressMap[req.location] ? (
+                              addressMap[req.location]
+                            ) : (
+                              <span className="text-muted-foreground text-sm">Loading address...</span>
+                            )}
+                          </p>
                         </div>
                         <div>
                           <Label className="text-sm font-medium text-muted-foreground flex items-center gap-2">
