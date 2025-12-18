@@ -2,9 +2,17 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { MapPin, Plus, User, Search, Menu } from "lucide-react";
+import { MapPin, Plus, User, Search, Menu, ArrowUpDown } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
 import {
   Card,
   CardContent,
@@ -56,8 +64,10 @@ const formSchema = z.object({
 });
 
 export default function Dashboard() {
-  const { toast } = useToast();
   const [requests, setRequests] = useState(MOCK_REQUESTS);
+  const [sortBy, setSortBy] = useState<"date" | "id" | "status">("date");
+  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
+  const [showModal, setShowModal] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -66,6 +76,34 @@ export default function Dashboard() {
       notes: "Gate code is 1234#",
     },
   });
+
+  const sortedRequests = [...requests].sort((a, b) => {
+    let aVal: any = a[sortBy];
+    let bVal: any = b[sortBy];
+
+    if (sortBy === "date" || sortBy === "id") {
+      if (sortOrder === "asc") {
+        return aVal.localeCompare(bVal);
+      } else {
+        return bVal.localeCompare(aVal);
+      }
+    } else {
+      if (sortOrder === "asc") {
+        return aVal.localeCompare(bVal);
+      } else {
+        return bVal.localeCompare(aVal);
+      }
+    }
+  });
+
+  const handleSort = (column: "date" | "id" | "status") => {
+    if (sortBy === column) {
+      setSortOrder(sortOrder === "asc" ? "desc" : "asc");
+    } else {
+      setSortBy(column);
+      setSortOrder("asc");
+    }
+  };
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     // Simulate API call
@@ -77,11 +115,7 @@ export default function Dashboard() {
       };
       
       setRequests([newRequest, ...requests]);
-      
-      toast({
-        title: "Request Submitted",
-        description: `Pickup request for ${values.name} has been created.`,
-      });
+      setShowModal(true);
       
       form.reset({
         name: "Hank Dawson",
@@ -137,13 +171,28 @@ export default function Dashboard() {
                   <Table>
                     <TableHeader>
                       <TableRow className="bg-muted/50">
-                        <TableHead className="w-[100px]">Date</TableHead>
-                        <TableHead>Request #</TableHead>
-                        <TableHead className="text-right">Status</TableHead>
+                        <TableHead className="w-[100px] cursor-pointer hover:bg-muted/70 transition-colors" onClick={() => handleSort("date")}>
+                          <div className="flex items-center gap-2">
+                            Date
+                            <ArrowUpDown className="h-3 w-3 opacity-60" />
+                          </div>
+                        </TableHead>
+                        <TableHead className="cursor-pointer hover:bg-muted/70 transition-colors" onClick={() => handleSort("id")}>
+                          <div className="flex items-center gap-2">
+                            Request #
+                            <ArrowUpDown className="h-3 w-3 opacity-60" />
+                          </div>
+                        </TableHead>
+                        <TableHead className="text-right cursor-pointer hover:bg-muted/70 transition-colors" onClick={() => handleSort("status")}>
+                          <div className="flex items-center justify-end gap-2">
+                            Status
+                            <ArrowUpDown className="h-3 w-3 opacity-60" />
+                          </div>
+                        </TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {requests.map((req) => (
+                      {sortedRequests.map((req) => (
                         <TableRow key={req.id} className="hover:bg-muted/30 transition-colors">
                           <TableCell className="font-medium text-muted-foreground">{req.date}</TableCell>
                           <TableCell className="font-mono text-sm">{req.id}</TableCell>
@@ -251,6 +300,26 @@ export default function Dashboard() {
 
         </div>
       </main>
+
+      {/* Modal Dialog */}
+      <Dialog open={showModal} onOpenChange={setShowModal}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Request Submitted</DialogTitle>
+            <DialogDescription>
+              Hello world
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button 
+              onClick={() => setShowModal(false)}
+              className="bg-primary hover:bg-primary/90 text-white"
+            >
+              Close
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
