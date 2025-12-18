@@ -29,6 +29,9 @@ export default function NewRequestPage({ onAddRequest }: NewRequestPageProps) {
   };
 
   const handleSubmit = async () => {
+    console.log("Button clicked!");
+    alert("Button clicked! Form data:", formData);
+    
     if (!formData.name.trim()) {
       setError("Please enter a contact name");
       return;
