@@ -17,7 +17,7 @@ export default function NewRequestPage({ onAddRequest }: NewRequestPageProps) {
   const [formData, setFormData] = useState({
     name: "",
     notes: "",
-    location: "34.0522° N, 118.2437° W",
+    location: "",
   });
 
   const handleInputChange = (field: string, value: string) => {

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { MapPin, Plus, User, Menu, X, LogOut, Settings, Leaf, ChevronDown } from "lucide-react";
+import { MapPin, Plus, User, Menu, X, LogOut, Settings, Leaf, ChevronDown, FileText } from "lucide-react";
 import { useLocation } from "wouter";
 
 import { Button } from "@/components/ui/button";
@@ -72,6 +72,8 @@ export default function Dashboard({ onLogout, requests: initialRequests }: Dashb
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
   const [showModal, setShowModal] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [selectedRequestId, setSelectedRequestId] = useState<string | null>(null);
+  const [isCreatingNew, setIsCreatingNew] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -110,10 +112,7 @@ export default function Dashboard({ onLogout, requests: initialRequests }: Dashb
   };
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    setShowModal(true);
-    setTimeout(() => {
-      setLocation("/request/new");
-    }, 1000);
+    setIsCreatingNew(true);
   }
 
   return (
@@ -232,7 +231,10 @@ export default function Dashboard({ onLogout, requests: initialRequests }: Dashb
                 <Button 
                   size="sm" 
                   className="bg-primary hover:bg-primary/90 text-white shadow-sm whitespace-nowrap"
-                  onClick={() => setLocation("/request/new")}
+                  onClick={() => {
+                    setSelectedRequestId(null);
+                    setIsCreatingNew(true);
+                  }}
                 >
                   <Plus className="mr-2 h-4 w-4" />
                   <span className="hidden sm:inline">New Request</span>
@@ -269,7 +271,10 @@ export default function Dashboard({ onLogout, requests: initialRequests }: Dashb
                         <TableRow 
                           key={req.id} 
                           className="hover:bg-muted/30 transition-colors cursor-pointer"
-                          onClick={() => setLocation(`/request/${req.id}`)}
+                          onClick={() => {
+                            setSelectedRequestId(req.id);
+                            setIsCreatingNew(false);
+                          }}
                         >
                           <TableCell className="font-medium text-muted-foreground">{req.date}</TableCell>
                           <TableCell className="font-mono text-sm text-primary hover:underline">{req.id}</TableCell>
@@ -296,51 +301,45 @@ export default function Dashboard({ onLogout, requests: initialRequests }: Dashb
             </Card>
           </div>
 
-          {/* Right Panel: Create Request Form */}
+          {/* Right Panel: Detail View or Create Form */}
           <div className="lg:col-span-7">
-            <Card className="border-none shadow-lg bg-white overflow-hidden relative">
-              <div className="absolute top-0 left-0 w-1 h-full bg-primary/80"></div>
-              <CardHeader>
-                <CardTitle className="text-2xl font-heading">Create New Pickup Request</CardTitle>
-                <CardDescription>
-                  Schedule a pickup for your latest harvest.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="grid gap-6">
-                <Form {...form}>
-                  <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                    
+            {isCreatingNew ? (
+              // New Request Form
+              <Card className="border-none shadow-lg bg-white overflow-hidden relative">
+                <div className="absolute top-0 left-0 w-1 h-full bg-primary/80"></div>
+                <CardHeader>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <CardTitle className="text-2xl font-heading">Create New Pickup Request</CardTitle>
+                      <CardDescription>
+                        Schedule a pickup for your latest harvest.
+                      </CardDescription>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setIsCreatingNew(false)}
+                      className="text-muted-foreground hover:text-foreground"
+                    >
+                      ×
+                    </Button>
+                  </div>
+                </CardHeader>
+                <CardContent className="grid gap-6">
+                  <div className="space-y-6">
                     <div className="grid gap-4 md:grid-cols-2">
-                      <FormField
-                        control={form.control}
-                        name="name"
-                        render={({ field }) => (
-                          <FormItem className="col-span-2 md:col-span-1">
-                            <FormLabel className="text-base font-medium">Name</FormLabel>
-                            <FormControl>
-                              <div className="relative">
-                                <User className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                                <Input placeholder="Your Name" {...field} className="pl-9 bg-muted/30 border-muted-foreground/20 focus:bg-white transition-all" />
-                              </div>
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
+                      <div className="col-span-2 md:col-span-1 space-y-2">
+                        <Label className="text-base font-medium">Name</Label>
+                        <div className="relative">
+                          <User className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+                          <Input placeholder="Your Name" className="pl-9 bg-muted/30 border-muted-foreground/20 focus:bg-white transition-all" />
+                        </div>
+                      </div>
 
-                      <FormField
-                        control={form.control}
-                        name="notes"
-                        render={({ field }) => (
-                          <FormItem className="col-span-2 md:col-span-2">
-                            <FormLabel className="text-base font-medium">Pickup Notes</FormLabel>
-                            <FormControl>
-                              <Input placeholder="Enter gate code or instructions" {...field} className="bg-muted/30 border-muted-foreground/20 focus:bg-white transition-all" />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
+                      <div className="col-span-2 md:col-span-2 space-y-2">
+                        <Label className="text-base font-medium">Pickup Notes</Label>
+                        <Input placeholder="Enter gate code or instructions" className="bg-muted/30 border-muted-foreground/20 focus:bg-white transition-all" />
+                      </div>
                     </div>
 
                     <div className="space-y-2">
@@ -369,34 +368,97 @@ export default function Dashboard({ onLogout, requests: initialRequests }: Dashb
                         Submit Request
                       </Button>
                     </div>
-                  </form>
-                </Form>
-              </CardContent>
-            </Card>
+                  </div>
+                </CardContent>
+              </Card>
+            ) : selectedRequestId ? (
+              // Request Detail View
+              <Card className="border-none shadow-lg bg-white overflow-hidden relative">
+                <div className="absolute top-0 left-0 w-1 h-full bg-primary/80"></div>
+                <CardHeader>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <CardTitle className="text-2xl font-heading">Request Details</CardTitle>
+                      <CardDescription>Request {selectedRequestId}</CardDescription>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setSelectedRequestId(null)}
+                      className="text-muted-foreground hover:text-foreground"
+                    >
+                      ×
+                    </Button>
+                  </div>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  {requests.find(r => r.id === selectedRequestId) && (() => {
+                    const req = requests.find(r => r.id === selectedRequestId)!;
+                    return (
+                      <>
+                        <div>
+                          <Label className="text-sm font-medium text-muted-foreground">Request ID</Label>
+                          <p className="text-lg font-mono font-bold mt-1">{req.id}</p>
+                        </div>
+                        <div>
+                          <Label className="text-sm font-medium text-muted-foreground">Date Submitted</Label>
+                          <p className="mt-1">{req.date}</p>
+                        </div>
+                        <div>
+                          <Label className="text-sm font-medium text-muted-foreground flex items-center gap-2">
+                            <User className="h-4 w-4" />
+                            Contact Name
+                          </Label>
+                          <p className="mt-1">{req.name}</p>
+                        </div>
+                        <div>
+                          <Label className="text-sm font-medium text-muted-foreground flex items-center gap-2">
+                            <MapPin className="h-4 w-4" />
+                            Location
+                          </Label>
+                          <p className="mt-1 font-mono text-sm">{req.location}</p>
+                        </div>
+                        <div>
+                          <Label className="text-sm font-medium text-muted-foreground flex items-center gap-2">
+                            <FileText className="h-4 w-4" />
+                            Notes
+                          </Label>
+                          <p className="mt-1">{req.notes}</p>
+                        </div>
+                        <div>
+                          <Label className="text-sm font-medium text-muted-foreground">Status</Label>
+                          <div className="mt-2">
+                            <Badge 
+                              className={
+                                req.status === 'Complete' 
+                                  ? 'bg-green-100 text-green-700' 
+                                  : req.status === 'Pending'
+                                  ? 'bg-yellow-50 text-yellow-700'
+                                  : 'bg-blue-50 text-blue-700'
+                              }
+                            >
+                              {req.status}
+                            </Badge>
+                          </div>
+                        </div>
+                      </>
+                    );
+                  })()}
+                </CardContent>
+              </Card>
+            ) : (
+              // Placeholder
+              <Card className="border-none shadow-lg bg-white/50 overflow-hidden flex items-center justify-center h-96">
+                <CardContent className="text-center">
+                  <p className="text-muted-foreground">Select a request or create a new one to view details</p>
+                </CardContent>
+              </Card>
+            )}
           </div>
 
         </div>
       </main>
 
-      {/* Modal Dialog */}
-      <Dialog open={showModal} onOpenChange={setShowModal}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>Redirecting...</DialogTitle>
-            <DialogDescription>
-              Taking you to create a new request
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button 
-              onClick={() => setShowModal(false)}
-              className="bg-primary hover:bg-primary/90 text-white"
-            >
-              Close
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }
