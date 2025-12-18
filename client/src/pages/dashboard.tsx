@@ -1,9 +1,11 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { MapPin, Plus, User, Menu, X, LogOut, Settings, Leaf, ChevronDown, FileText } from "lucide-react";
 import { useLocation } from "wouter";
+import L from "leaflet";
+import "leaflet/dist/leaflet.css";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -75,6 +77,13 @@ export default function Dashboard({ onLogout, requests: initialRequests }: Dashb
   const [selectedRequestId, setSelectedRequestId] = useState<string | null>(null);
   const [isCreatingNew, setIsCreatingNew] = useState(false);
   const [addressMap, setAddressMap] = useState<Record<string, string>>({});
+  const [newRequestCoords, setNewRequestCoords] = useState<{lat: number, lon: number}>({lat: 37.7749, lon: -122.4194});
+  const [newRequestAddress, setNewRequestAddress] = useState<string>("");
+  const detailMapRef = useRef<HTMLDivElement>(null);
+  const newMapRef = useRef<HTMLDivElement>(null);
+  const detailMapInstance = useRef<L.Map | null>(null);
+  const newMapInstance = useRef<L.Map | null>(null);
+  const newMarkerRef = useRef<L.Marker | null>(null);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -156,6 +165,66 @@ export default function Dashboard({ onLogout, requests: initialRequests }: Dashb
       }
     }
   }, [selectedRequestId, isCreatingNew, requests, addressMap]);
+
+  // Initialize detail view map
+  useEffect(() => {
+    if (selectedRequestId && !isCreatingNew && detailMapRef.current && !detailMapInstance.current) {
+      const request = requests.find(r => r.id === selectedRequestId);
+      if (request && request.location) {
+        const coordRegex = /(\d+\.\d+)°\s*([NS]),\s*(\d+\.\d+)°\s*([EW])/;
+        const match = request.location.match(coordRegex);
+        if (match) {
+          const lat = parseFloat(match[1]) * (match[2] === 'S' ? -1 : 1);
+          const lon = parseFloat(match[3]) * (match[4] === 'W' ? -1 : 1);
+          
+          const map = L.map(detailMapRef.current).setView([lat, lon], 13);
+          L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+          L.marker([lat, lon]).addTo(map).bindPopup('Pickup Location');
+          detailMapInstance.current = map;
+        }
+      }
+    }
+    return () => {
+      if (detailMapInstance.current) {
+        detailMapInstance.current.remove();
+        detailMapInstance.current = null;
+      }
+    };
+  }, [selectedRequestId, isCreatingNew, requests]);
+
+  // Initialize new request map with draggable pin
+  useEffect(() => {
+    if (isCreatingNew && newMapRef.current && !newMapInstance.current) {
+      const map = L.map(newMapRef.current).setView([newRequestCoords.lat, newRequestCoords.lon], 13);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+      
+      const marker = L.marker([newRequestCoords.lat, newRequestCoords.lon], { draggable: true }).addTo(map);
+      marker.on('dragend', () => {
+        const pos = marker.getLatLng();
+        setNewRequestCoords({ lat: pos.lat, lon: pos.lng });
+        
+        // Fetch address for new coordinates
+        fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${pos.lat}&lon=${pos.lng}`)
+          .then(res => res.json())
+          .then(data => {
+            const city = data.address?.city || data.address?.town || "";
+            const state = data.address?.state || "";
+            const zip = data.address?.postcode || "";
+            const address = city && state && zip ? `${city}, ${state} ${zip}` : city && state ? `${city}, ${state}` : city || "Address";
+            setNewRequestAddress(address);
+          });
+      });
+      
+      newMarkerRef.current = marker;
+      newMapInstance.current = map;
+    }
+    return () => {
+      if (newMapInstance.current) {
+        newMapInstance.current.remove();
+        newMapInstance.current = null;
+      }
+    };
+  }, [isCreatingNew]);
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     setIsCreatingNew(true);
@@ -389,23 +458,19 @@ export default function Dashboard({ onLogout, requests: initialRequests }: Dashb
                     </div>
 
                     <div className="space-y-2">
-                      <Label className="text-base font-medium">Pickup Location</Label>
-                      <div className="relative aspect-video w-full overflow-hidden rounded-lg border border-muted-foreground/20 shadow-inner group">
-                        <img 
-                          src={mapImage} 
-                          alt="Map Location" 
-                          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent pointer-events-none"></div>
-                        <div className="absolute bottom-4 right-4 bg-white/90 backdrop-blur px-3 py-1.5 rounded-md text-xs font-mono shadow-sm border border-black/5">
-                          34.0522° N, 118.2437° W
-                        </div>
-                        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 animate-bounce">
-                           <MapPin className="h-10 w-10 text-primary drop-shadow-md fill-current" />
-                        </div>
-                      </div>
+                      <Label className="text-base font-medium">Pickup Location - Drag pin to set</Label>
+                      <div 
+                        ref={newMapRef}
+                        className="w-full rounded-lg border border-muted-foreground/20 shadow-inner"
+                        style={{ minHeight: '300px' }}
+                      />
+                      {newRequestAddress && (
+                        <p className="text-sm font-medium text-primary">
+                          Address: {newRequestAddress}
+                        </p>
+                      )}
                       <p className="text-xs text-muted-foreground">
-                        Pin is set to your registered farm location. Drag to adjust (disabled in preview).
+                        Drag the pin to select your pickup location. Address updates automatically.
                       </p>
                     </div>
 
@@ -473,6 +538,14 @@ export default function Dashboard({ onLogout, requests: initialRequests }: Dashb
                               <span className="text-muted-foreground text-sm">Loading address...</span>
                             )}
                           </p>
+                        </div>
+                        <div>
+                          <Label className="text-sm font-medium text-muted-foreground">Map</Label>
+                          <div 
+                            ref={detailMapRef} 
+                            className="w-full h-64 rounded-lg border border-muted-foreground/20 mt-2"
+                            style={{ minHeight: '250px' }}
+                          />
                         </div>
                         <div>
                           <Label className="text-sm font-medium text-muted-foreground flex items-center gap-2">
