@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { MapPin, Plus, User, Search, Menu, ArrowUpDown } from "lucide-react";
+import { MapPin, Plus, User, Search, Menu, ArrowUpDown, LogOut } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -47,6 +47,10 @@ import { useToast } from "@/hooks/use-toast";
 // Import generated asset
 import mapImage from "@assets/generated_images/clean_vector_map_with_location_pin.png";
 
+interface DashboardProps {
+  onLogout: () => void;
+}
+
 // Mock Data
 const MOCK_REQUESTS = [
   { date: "2024-06-01", id: "SO1001", status: "Complete" },
@@ -63,7 +67,7 @@ const formSchema = z.object({
   notes: z.string().optional(),
 });
 
-export default function Dashboard() {
+export default function Dashboard({ onLogout }: DashboardProps) {
   const [requests, setRequests] = useState(MOCK_REQUESTS);
   const [sortBy, setSortBy] = useState<"date" | "id" | "status">("date");
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
@@ -146,6 +150,15 @@ export default function Dashboard() {
               <AvatarImage src="https://github.com/shadcn.png" alt="@hank" />
               <AvatarFallback>HD</AvatarFallback>
             </Avatar>
+            <Button 
+              variant="ghost" 
+              size="sm"
+              onClick={onLogout}
+              className="hover:bg-red-50 hover:text-red-600 transition-colors"
+              title="Sign out"
+            >
+              <LogOut className="h-4 w-4" />
+            </Button>
           </div>
         </div>
       </header>
