@@ -49,24 +49,30 @@ export default function NewRequestPage({ onAddRequest }: NewRequestPageProps) {
         date: today,
         name: formData.name,
         address: formData.address,
-        notes: formData.notes,
+        notes: formData.notes || "",
         lat: 37.7749, // Default to San Francisco
         lon: -122.4194,
         status: "pending",
       };
 
+      console.log("Submitting request:", newRequestData);
+      
       const response = await fetch("/api/requests", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(newRequestData),
       });
 
+      console.log("Response status:", response.status);
+      const responseData = await response.json();
+      console.log("Response data:", responseData);
+
       if (!response.ok) {
-        throw new Error("Failed to create request");
+        throw new Error(responseData.message || "Failed to create request");
       }
 
-      const createdRequest = await response.json();
-      onAddRequest(createdRequest);
+      console.log("Request created successfully:", responseData);
+      onAddRequest(responseData);
       
       // Redirect after a brief delay to show success
       setTimeout(() => {
@@ -74,7 +80,7 @@ export default function NewRequestPage({ onAddRequest }: NewRequestPageProps) {
       }, 300);
     } catch (err) {
       console.error("Error creating request:", err);
-      setError("Failed to create request. Please try again.");
+      setError(err instanceof Error ? err.message : "Failed to create request. Please try again.");
       setIsSubmitting(false);
     }
   };
