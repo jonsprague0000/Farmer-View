@@ -2,8 +2,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { useLocation } from "wouter";
-import { Mail, Lock } from "lucide-react";
+import { Mail, Lock, Leaf } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,7 +26,6 @@ interface LoginPageProps {
 }
 
 export default function LoginPage({ onLogin }: LoginPageProps) {
-  const [, setLocation] = useLocation();
   const [isLoading, setIsLoading] = useState(false);
 
   const form = useForm<z.infer<typeof loginSchema>>({
@@ -44,7 +42,6 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
     // Simulate login delay
     setTimeout(() => {
       onLogin();
-      setLocation("/dashboard");
       setIsLoading(false);
     }, 600);
   }
@@ -54,9 +51,9 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
       <div className="w-full max-w-md">
         {/* Logo Area */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center gap-2 font-heading font-bold text-2xl tracking-tight text-primary bg-primary/10 px-4 py-2 rounded-lg mb-4">
-            <span className="text-primary">Agri</span>
-            <span className="text-primary/80 font-medium">Connect</span>
+          <div className="inline-flex items-center gap-2 font-heading font-bold text-3xl tracking-tight text-primary mb-4">
+            <Leaf className="h-8 w-8" />
+            <span>AgriConnect</span>
           </div>
           <h1 className="text-3xl font-heading font-bold text-foreground">Welcome Back</h1>
           <p className="text-muted-foreground mt-2">Sign in to manage your pickup requests</p>

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { MapPin, Plus, User, Search, Menu, ArrowUpDown, LogOut } from "lucide-react";
+import { MapPin, Plus, User, Menu, X, LogOut, Settings, Leaf, ChevronDown } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -17,7 +17,6 @@ import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -42,7 +41,13 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Label } from "@/components/ui/label";
-import { useToast } from "@/hooks/use-toast";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 // Import generated asset
 import mapImage from "@assets/generated_images/clean_vector_map_with_location_pin.png";
@@ -72,6 +77,7 @@ export default function Dashboard({ onLogout }: DashboardProps) {
   const [sortBy, setSortBy] = useState<"date" | "id" | "status">("date");
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
   const [showModal, setShowModal] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -110,7 +116,6 @@ export default function Dashboard({ onLogout }: DashboardProps) {
   };
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    // Simulate API call
     setTimeout(() => {
       const newRequest = {
         date: new Date().toISOString().split("T")[0],
@@ -131,37 +136,97 @@ export default function Dashboard({ onLogout }: DashboardProps) {
   return (
     <div className="min-h-screen bg-background font-sans text-foreground">
       {/* Header */}
-      <header className="sticky top-0 z-30 flex h-16 items-center gap-4 border-b bg-white/80 px-6 backdrop-blur-md transition-all">
-        <div className="flex items-center gap-2 font-heading font-bold text-xl tracking-tight text-primary-foreground bg-primary px-3 py-1 rounded-md">
-          <span className="text-white">Agri</span>
-          <span className="text-white/90 font-medium">Connect</span>
+      <header className="sticky top-0 z-50 flex h-16 items-center gap-4 border-b bg-white/80 px-4 md:px-6 backdrop-blur-md transition-all shadow-sm">
+        {/* Logo */}
+        <div className="flex items-center gap-2 font-heading font-bold text-lg tracking-tight">
+          <div className="bg-primary text-white p-1.5 rounded-md">
+            <Leaf className="h-5 w-5" />
+          </div>
+          <span className="hidden sm:inline text-foreground">AgriConnect</span>
         </div>
-        <h1 className="hidden md:block text-lg font-semibold text-muted-foreground ml-2">
+
+        {/* Desktop Navigation */}
+        <h1 className="hidden md:block text-sm font-semibold text-muted-foreground ml-4">
           Farmer Dashboard
         </h1>
         
-        <div className="ml-auto flex items-center gap-4">
-          <div className="flex items-center gap-3">
-            <span className="hidden sm:inline-block font-medium text-sm text-right">
-              <div className="text-foreground">Hank Dawson</div>
-              <div className="text-xs text-muted-foreground">Premium Grower</div>
-            </span>
-            <Avatar className="h-9 w-9 border-2 border-primary/20">
-              <AvatarImage src="https://github.com/shadcn.png" alt="@hank" />
-              <AvatarFallback>HD</AvatarFallback>
-            </Avatar>
-            <Button 
-              variant="ghost" 
-              size="sm"
-              onClick={onLogout}
-              className="hover:bg-red-50 hover:text-red-600 transition-colors"
-              title="Sign out"
-            >
-              <LogOut className="h-4 w-4" />
-            </Button>
-          </div>
+        {/* Right Section */}
+        <div className="ml-auto flex items-center gap-2 md:gap-4">
+          
+          {/* User Dropdown Menu */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="sm" className="flex items-center gap-2 hover:bg-muted">
+                <Avatar className="h-8 w-8 border-2 border-primary/20">
+                  <AvatarImage src="https://github.com/shadcn.png" alt="@hank" />
+                  <AvatarFallback>HD</AvatarFallback>
+                </Avatar>
+                <div className="hidden sm:flex flex-col items-start">
+                  <span className="text-sm font-medium text-foreground">Hank Dawson</span>
+                  <span className="text-xs text-muted-foreground">Premium Grower</span>
+                </div>
+                <ChevronDown className="h-4 w-4 text-muted-foreground" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-48">
+              <div className="px-2 py-1.5 text-sm">
+                <p className="font-medium text-foreground">Hank Dawson</p>
+                <p className="text-xs text-muted-foreground">hank@farm.local</p>
+              </div>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem className="flex items-center gap-2 cursor-pointer hover:bg-muted py-2">
+                <User className="h-4 w-4" />
+                <span>Profile</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem className="flex items-center gap-2 cursor-pointer hover:bg-muted py-2">
+                <Settings className="h-4 w-4" />
+                <span>Settings</span>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem 
+                onClick={onLogout}
+                className="flex items-center gap-2 cursor-pointer hover:bg-red-50 hover:text-red-600 py-2 text-red-600"
+              >
+                <LogOut className="h-4 w-4" />
+                <span>Sign Out</span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          {/* Mobile Hamburger Menu */}
+          <Button
+            variant="ghost"
+            size="sm"
+            className="md:hidden"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          >
+            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </Button>
         </div>
       </header>
+
+      {/* Mobile Menu */}
+      {mobileMenuOpen && (
+        <div className="md:hidden border-b bg-white/50 backdrop-blur-sm px-4 py-4 space-y-2">
+          <Button variant="ghost" className="w-full justify-start">
+            <User className="mr-2 h-4 w-4" />
+            Profile
+          </Button>
+          <Button variant="ghost" className="w-full justify-start">
+            <Settings className="mr-2 h-4 w-4" />
+            Settings
+          </Button>
+          <Separator />
+          <Button 
+            variant="ghost" 
+            className="w-full justify-start text-red-600 hover:bg-red-50 hover:text-red-700"
+            onClick={onLogout}
+          >
+            <LogOut className="mr-2 h-4 w-4" />
+            Sign Out
+          </Button>
+        </div>
+      )}
 
       <main className="container mx-auto p-4 md:p-6 lg:p-8">
         <div className="grid gap-6 lg:grid-cols-12">
@@ -169,37 +234,38 @@ export default function Dashboard({ onLogout }: DashboardProps) {
           {/* Left Panel: My Requests */}
           <div className="lg:col-span-5 flex flex-col gap-6">
             <Card className="h-full border-none shadow-md overflow-hidden bg-white/50 backdrop-blur-sm">
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <div className="space-y-1">
+              <CardHeader className="flex flex-row items-center justify-between pb-2 gap-4">
+                <div className="space-y-1 flex-1">
                   <CardTitle className="text-xl font-heading">My Requests</CardTitle>
                   <CardDescription>Track your recent pickup history</CardDescription>
                 </div>
-                <Button size="sm" className="bg-primary hover:bg-primary/90 text-white shadow-sm">
+                <Button size="sm" className="bg-primary hover:bg-primary/90 text-white shadow-sm whitespace-nowrap">
                   <Plus className="mr-2 h-4 w-4" />
-                  New Request
+                  <span className="hidden sm:inline">New Request</span>
+                  <span className="sm:hidden">New</span>
                 </Button>
               </CardHeader>
               <CardContent>
-                <div className="rounded-md border bg-white">
+                <div className="rounded-md border bg-white overflow-x-auto">
                   <Table>
                     <TableHeader>
                       <TableRow className="bg-muted/50">
                         <TableHead className="w-[100px] cursor-pointer hover:bg-muted/70 transition-colors" onClick={() => handleSort("date")}>
                           <div className="flex items-center gap-2">
                             Date
-                            <ArrowUpDown className="h-3 w-3 opacity-60" />
+                            <div className="h-3 w-3 text-muted-foreground text-xs">↕</div>
                           </div>
                         </TableHead>
                         <TableHead className="cursor-pointer hover:bg-muted/70 transition-colors" onClick={() => handleSort("id")}>
                           <div className="flex items-center gap-2">
                             Request #
-                            <ArrowUpDown className="h-3 w-3 opacity-60" />
+                            <div className="h-3 w-3 text-muted-foreground text-xs">↕</div>
                           </div>
                         </TableHead>
                         <TableHead className="text-right cursor-pointer hover:bg-muted/70 transition-colors" onClick={() => handleSort("status")}>
                           <div className="flex items-center justify-end gap-2">
                             Status
-                            <ArrowUpDown className="h-3 w-3 opacity-60" />
+                            <div className="h-3 w-3 text-muted-foreground text-xs">↕</div>
                           </div>
                         </TableHead>
                       </TableRow>
