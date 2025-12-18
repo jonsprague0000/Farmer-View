@@ -33,6 +33,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 
 // Import generated asset
@@ -217,7 +218,7 @@ export default function Dashboard() {
                     </div>
 
                     <div className="space-y-2">
-                      <FormLabel className="text-base font-medium">Pickup Location</FormLabel>
+                      <Label className="text-base font-medium">Pickup Location</Label>
                       <div className="relative aspect-video w-full overflow-hidden rounded-lg border border-muted-foreground/20 shadow-inner group">
                         <img 
                           src={mapImage} 
