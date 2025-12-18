@@ -129,7 +129,17 @@ export default function Dashboard({ onLogout, requests: initialRequests }: Dashb
           fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}`)
             .then(res => res.json())
             .then(data => {
-              const address = data.address?.city || data.address?.town || data.address?.county || "Address not found";
+              // Build complete address: City, State ZIP
+              const city = data.address?.city || data.address?.town || data.address?.county || "";
+              const state = data.address?.state || "";
+              const zip = data.address?.postcode || "";
+              
+              const address = city && state && zip 
+                ? `${city}, ${state} ${zip}`
+                : city && state
+                ? `${city}, ${state}`
+                : city || "Address not found";
+              
               setAddressMap(prev => ({
                 ...prev,
                 [request.location]: address

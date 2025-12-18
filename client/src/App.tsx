@@ -11,16 +11,16 @@ import ProfilePage from "@/pages/profile";
 import RequestDetailPage from "@/pages/request-detail";
 import NewRequestPage from "@/pages/new-request";
 
-// Mock Data
+// Mock Data - Real GPS Coordinates from Different US Locations
 const INITIAL_REQUESTS = [
   { date: "2024-06-01", id: "SO1001", status: "Complete", name: "Hank Dawson", notes: "Gate code is 1234#", location: "34.0522° N, 118.2437° W" },
-  { date: "2024-07-02", id: "SO1002", status: "Complete", name: "Hank Dawson", notes: "Left gate open", location: "34.0522° N, 118.2437° W" },
-  { date: "2023-06-05", id: "SO1003", status: "Complete", name: "Hank Dawson", notes: "Standard pickup", location: "34.0522° N, 118.2437° W" },
-  { date: "2024-08-15", id: "SO1004", status: "Pending", name: "Hank Dawson", notes: "Call before arrival", location: "34.0522° N, 118.2437° W" },
-  { date: "2024-08-20", id: "SO1005", status: "Scheduled", name: "Hank Dawson", notes: "Evening pickup", location: "34.0522° N, 118.2437° W" },
-  { date: "2024-09-01", id: "SO1006", status: "Complete", name: "Hank Dawson", notes: "Large order", location: "34.0522° N, 118.2437° W" },
-  { date: "2024-09-05", id: "SO1007", status: "Pending", name: "Hank Dawson", notes: "Same as usual", location: "34.0522° N, 118.2437° W" },
-  { date: "2024-09-10", id: "SO1008", status: "Scheduled", name: "Hank Dawson", notes: "Early morning", location: "34.0522° N, 118.2437° W" },
+  { date: "2024-07-02", id: "SO1002", status: "Complete", name: "Sarah Martinez", notes: "Left gate open", location: "40.7128° N, 74.0060° W" },
+  { date: "2023-06-05", id: "SO1003", status: "Complete", name: "John Smith", notes: "Standard pickup", location: "41.8781° N, 87.6298° W" },
+  { date: "2024-08-15", id: "SO1004", status: "Pending", name: "Emma Wilson", notes: "Call before arrival", location: "47.6062° N, 122.3321° W" },
+  { date: "2024-08-20", id: "SO1005", status: "Scheduled", name: "Michael Chen", notes: "Evening pickup", location: "37.7749° N, 122.4194° W" },
+  { date: "2024-09-01", id: "SO1006", status: "Complete", name: "Jessica Lee", notes: "Large order", location: "33.7490° N, 84.3880° W" },
+  { date: "2024-09-05", id: "SO1007", status: "Pending", name: "Robert Garcia", notes: "Same as usual", location: "28.5421° N, 81.3723° W" },
+  { date: "2024-09-10", id: "SO1008", status: "Scheduled", name: "Lisa Anderson", notes: "Early morning", location: "39.7392° N, 104.9903° W" },
 ];
 
 interface AppContentProps {
