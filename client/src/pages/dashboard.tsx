@@ -3,6 +3,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { MapPin, Plus, User, Menu, X, LogOut, Settings, Leaf, ChevronDown } from "lucide-react";
+import { useLocation } from "wouter";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -73,6 +74,7 @@ const formSchema = z.object({
 });
 
 export default function Dashboard({ onLogout }: DashboardProps) {
+  const [, setLocation] = useLocation();
   const [requests, setRequests] = useState(MOCK_REQUESTS);
   const [sortBy, setSortBy] = useState<"date" | "id" | "status">("date");
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
@@ -174,7 +176,10 @@ export default function Dashboard({ onLogout }: DashboardProps) {
                 <p className="text-xs text-muted-foreground">hank@farm.local</p>
               </div>
               <DropdownMenuSeparator />
-              <DropdownMenuItem className="flex items-center gap-2 cursor-pointer hover:bg-muted py-2">
+              <DropdownMenuItem 
+                onClick={() => setLocation("/profile")}
+                className="flex items-center gap-2 cursor-pointer hover:bg-muted py-2"
+              >
                 <User className="h-4 w-4" />
                 <span>Profile</span>
               </DropdownMenuItem>
@@ -208,7 +213,11 @@ export default function Dashboard({ onLogout }: DashboardProps) {
       {/* Mobile Menu */}
       {mobileMenuOpen && (
         <div className="md:hidden border-b bg-white/50 backdrop-blur-sm px-4 py-4 space-y-2">
-          <Button variant="ghost" className="w-full justify-start">
+          <Button 
+            variant="ghost" 
+            className="w-full justify-start"
+            onClick={() => setLocation("/profile")}
+          >
             <User className="mr-2 h-4 w-4" />
             Profile
           </Button>

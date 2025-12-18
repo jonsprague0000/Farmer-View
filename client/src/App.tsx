@@ -7,6 +7,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import Dashboard from "@/pages/dashboard";
 import LoginPage from "@/pages/login";
+import ProfilePage from "@/pages/profile";
 
 interface AppContentProps {
   isLoggedIn: boolean;
@@ -25,6 +26,7 @@ function AppContent({ isLoggedIn, onLogin, onLogout }: AppContentProps) {
     <Switch>
       <Route path="/login" component={() => <LoginPage onLogin={onLogin} />} />
       <Route path="/dashboard" component={() => <Dashboard onLogout={onLogout} />} />
+      <Route path="/profile" component={() => <ProfilePage />} />
       <Route path="/" component={() => isLoggedIn ? <Dashboard onLogout={onLogout} /> : <LoginPage onLogin={onLogin} />} />
       <Route component={NotFound} />
     </Switch>
