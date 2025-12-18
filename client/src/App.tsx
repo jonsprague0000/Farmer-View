@@ -32,8 +32,8 @@ function AppContent({ isLoggedIn, onLogin, onLogout, requests, onAddRequest, isL
       <Route path="/login" component={() => <LoginPage onLogin={onLogin} />} />
       <Route path="/dashboard" component={() => <Dashboard onLogout={onLogout} requests={requests} />} />
       <Route path="/profile" component={() => <ProfilePage />} />
-      <Route path="/request/:id" component={({ params }: any) => <RequestDetailPage requestId={params.id} requests={requests} />} />
       <Route path="/request/new" component={() => <NewRequestPage onAddRequest={onAddRequest} />} />
+      <Route path="/request/:id" component={({ params }: any) => <RequestDetailPage requestId={params.id} requests={requests} />} />
       <Route path="/" component={() => isLoggedIn ? <Dashboard onLogout={onLogout} requests={requests} /> : <LoginPage onLogin={onLogin} />} />
       <Route component={NotFound} />
     </Switch>
