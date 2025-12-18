@@ -69,7 +69,12 @@ const formSchema = z.object({
 
 export default function Dashboard({ onLogout, requests: initialRequests }: DashboardProps) {
   const [, setLocation] = useLocation();
-  const [requests] = useState(initialRequests);
+  const [requests, setRequests] = useState(initialRequests);
+
+  // Update requests when prop changes (from App.tsx after adding new request)
+  useEffect(() => {
+    setRequests(initialRequests);
+  }, [initialRequests]);
   const [sortBy, setSortBy] = useState<"date" | "id" | "status">("date");
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
   const [showModal, setShowModal] = useState(false);

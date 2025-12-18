@@ -45,22 +45,22 @@ function App() {
   const [requests, setRequests] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Fetch requests from API on mount
-  useEffect(() => {
-    const fetchRequests = async () => {
-      try {
-        const res = await fetch("/api/requests");
-        if (res.ok) {
-          const data = await res.json();
-          setRequests(data);
-        }
-      } catch (error) {
-        console.error("Failed to fetch requests:", error);
-      } finally {
-        setIsLoading(false);
+  // Fetch requests from API on mount and after updates
+  const fetchRequests = async () => {
+    try {
+      const res = await fetch("/api/requests");
+      if (res.ok) {
+        const data = await res.json();
+        setRequests(data);
       }
-    };
+    } catch (error) {
+      console.error("Failed to fetch requests:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
+  useEffect(() => {
     fetchRequests();
   }, []);
 
@@ -73,7 +73,8 @@ function App() {
   };
 
   const handleAddRequest = (newRequest: any) => {
-    setRequests(prev => [newRequest, ...prev]);
+    // Refetch all requests to ensure we have the latest data
+    fetchRequests();
   };
 
   return (

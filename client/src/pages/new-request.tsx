@@ -14,10 +14,11 @@ interface NewRequestPageProps {
 export default function NewRequestPage({ onAddRequest }: NewRequestPageProps) {
   const [, setLocation] = useLocation();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState("");
   const [formData, setFormData] = useState({
     name: "",
     notes: "",
-    location: "",
+    address: "",
   });
 
   const handleInputChange = (field: string, value: string) => {
@@ -27,29 +28,55 @@ export default function NewRequestPage({ onAddRequest }: NewRequestPageProps) {
     }));
   };
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!formData.name.trim()) {
-      alert("Please enter a contact name");
+      setError("Please enter a contact name");
       return;
     }
 
+    if (!formData.address.trim()) {
+      setError("Please enter a pickup location");
+      return;
+    }
+
+    setError("");
     setIsSubmitting(true);
     
-    setTimeout(() => {
+    try {
+      // Create request in database
       const today = new Date().toISOString().split("T")[0];
-      const newRequest = {
+      const newRequestData = {
         date: today,
-        id: `SO${Math.floor(Math.random() * 10000)}`,
-        status: "Pending",
         name: formData.name,
+        address: formData.address,
         notes: formData.notes,
-        location: formData.location,
+        lat: 37.7749, // Default to San Francisco
+        lon: -122.4194,
+        status: "pending",
       };
 
-      onAddRequest(newRequest);
+      const response = await fetch("/api/requests", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(newRequestData),
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to create request");
+      }
+
+      const createdRequest = await response.json();
+      onAddRequest(createdRequest);
+      
+      // Redirect after a brief delay to show success
+      setTimeout(() => {
+        setLocation("/dashboard");
+      }, 300);
+    } catch (err) {
+      console.error("Error creating request:", err);
+      setError("Failed to create request. Please try again.");
       setIsSubmitting(false);
-      setLocation("/dashboard");
-    }, 600);
+    }
   };
 
   return (
@@ -61,6 +88,7 @@ export default function NewRequestPage({ onAddRequest }: NewRequestPageProps) {
           size="sm"
           onClick={() => setLocation("/dashboard")}
           className="gap-2"
+          data-testid="button-cancel"
         >
           <ArrowLeft className="h-4 w-4" />
           <span className="hidden sm:inline">Cancel</span>
@@ -80,6 +108,12 @@ export default function NewRequestPage({ onAddRequest }: NewRequestPageProps) {
           </CardHeader>
           <CardContent className="space-y-6">
             
+            {error && (
+              <div className="p-3 bg-red-50 border border-red-200 rounded text-red-700 text-sm">
+                {error}
+              </div>
+            )}
+
             {/* Name */}
             <div className="space-y-2">
               <Label className="text-sm font-medium flex items-center gap-2">
@@ -91,6 +125,7 @@ export default function NewRequestPage({ onAddRequest }: NewRequestPageProps) {
                 value={formData.name}
                 onChange={(e) => handleInputChange("name", e.target.value)}
                 className="bg-muted/30 border-muted-foreground/20 focus:bg-white"
+                data-testid="input-name"
               />
             </div>
 
@@ -101,10 +136,11 @@ export default function NewRequestPage({ onAddRequest }: NewRequestPageProps) {
                 Pickup Location
               </Label>
               <Input
-                placeholder="Your farm location"
-                value={formData.location}
-                onChange={(e) => handleInputChange("location", e.target.value)}
+                placeholder="Your farm location or address"
+                value={formData.address}
+                onChange={(e) => handleInputChange("address", e.target.value)}
                 className="bg-muted/30 border-muted-foreground/20 focus:bg-white"
+                data-testid="input-address"
               />
             </div>
 
@@ -119,6 +155,7 @@ export default function NewRequestPage({ onAddRequest }: NewRequestPageProps) {
                 value={formData.notes}
                 onChange={(e) => handleInputChange("notes", e.target.value)}
                 className="bg-muted/30 border-muted-foreground/20 focus:bg-white"
+                data-testid="input-notes"
               />
             </div>
 
@@ -128,6 +165,7 @@ export default function NewRequestPage({ onAddRequest }: NewRequestPageProps) {
                 onClick={handleSubmit}
                 disabled={isSubmitting}
                 className="flex-1 bg-primary hover:bg-primary/90 text-white font-semibold"
+                data-testid="button-submit"
               >
                 {isSubmitting ? "Creating..." : "Create Request"}
               </Button>
@@ -136,6 +174,7 @@ export default function NewRequestPage({ onAddRequest }: NewRequestPageProps) {
                 variant="outline"
                 className="flex-1"
                 disabled={isSubmitting}
+                data-testid="button-cancel-secondary"
               >
                 Cancel
               </Button>
