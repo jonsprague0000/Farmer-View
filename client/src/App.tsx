@@ -8,14 +8,30 @@ import NotFound from "@/pages/not-found";
 import Dashboard from "@/pages/dashboard";
 import LoginPage from "@/pages/login";
 import ProfilePage from "@/pages/profile";
+import RequestDetailPage from "@/pages/request-detail";
+import NewRequestPage from "@/pages/new-request";
+
+// Mock Data
+const INITIAL_REQUESTS = [
+  { date: "2024-06-01", id: "SO1001", status: "Complete", name: "Hank Dawson", notes: "Gate code is 1234#", location: "34.0522° N, 118.2437° W" },
+  { date: "2024-07-02", id: "SO1002", status: "Complete", name: "Hank Dawson", notes: "Left gate open", location: "34.0522° N, 118.2437° W" },
+  { date: "2023-06-05", id: "SO1003", status: "Complete", name: "Hank Dawson", notes: "Standard pickup", location: "34.0522° N, 118.2437° W" },
+  { date: "2024-08-15", id: "SO1004", status: "Pending", name: "Hank Dawson", notes: "Call before arrival", location: "34.0522° N, 118.2437° W" },
+  { date: "2024-08-20", id: "SO1005", status: "Scheduled", name: "Hank Dawson", notes: "Evening pickup", location: "34.0522° N, 118.2437° W" },
+  { date: "2024-09-01", id: "SO1006", status: "Complete", name: "Hank Dawson", notes: "Large order", location: "34.0522° N, 118.2437° W" },
+  { date: "2024-09-05", id: "SO1007", status: "Pending", name: "Hank Dawson", notes: "Same as usual", location: "34.0522° N, 118.2437° W" },
+  { date: "2024-09-10", id: "SO1008", status: "Scheduled", name: "Hank Dawson", notes: "Early morning", location: "34.0522° N, 118.2437° W" },
+];
 
 interface AppContentProps {
   isLoggedIn: boolean;
   onLogin: () => void;
   onLogout: () => void;
+  requests: any[];
+  onAddRequest: (request: any) => void;
 }
 
-function AppContent({ isLoggedIn, onLogin, onLogout }: AppContentProps) {
+function AppContent({ isLoggedIn, onLogin, onLogout, requests, onAddRequest }: AppContentProps) {
   const [location] = useLocation();
 
   if (!isLoggedIn && location !== "/login" && location !== "/") {
@@ -25,9 +41,11 @@ function AppContent({ isLoggedIn, onLogin, onLogout }: AppContentProps) {
   return (
     <Switch>
       <Route path="/login" component={() => <LoginPage onLogin={onLogin} />} />
-      <Route path="/dashboard" component={() => <Dashboard onLogout={onLogout} />} />
+      <Route path="/dashboard" component={() => <Dashboard onLogout={onLogout} requests={requests} />} />
       <Route path="/profile" component={() => <ProfilePage />} />
-      <Route path="/" component={() => isLoggedIn ? <Dashboard onLogout={onLogout} /> : <LoginPage onLogin={onLogin} />} />
+      <Route path="/request/:id" component={({ params }: any) => <RequestDetailPage requestId={params.id} requests={requests} />} />
+      <Route path="/request/new" component={() => <NewRequestPage onAddRequest={onAddRequest} />} />
+      <Route path="/" component={() => isLoggedIn ? <Dashboard onLogout={onLogout} requests={requests} /> : <LoginPage onLogin={onLogin} />} />
       <Route component={NotFound} />
     </Switch>
   );
@@ -35,6 +53,7 @@ function AppContent({ isLoggedIn, onLogin, onLogout }: AppContentProps) {
 
 function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [requests, setRequests] = useState(INITIAL_REQUESTS);
 
   const handleLogin = () => {
     setIsLoggedIn(true);
@@ -44,11 +63,21 @@ function App() {
     setIsLoggedIn(false);
   };
 
+  const handleAddRequest = (newRequest: any) => {
+    setRequests(prev => [newRequest, ...prev]);
+  };
+
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <Toaster />
-        <AppContent isLoggedIn={isLoggedIn} onLogin={handleLogin} onLogout={handleLogout} />
+        <AppContent 
+          isLoggedIn={isLoggedIn} 
+          onLogin={handleLogin} 
+          onLogout={handleLogout}
+          requests={requests}
+          onAddRequest={handleAddRequest}
+        />
       </TooltipProvider>
     </QueryClientProvider>
   );

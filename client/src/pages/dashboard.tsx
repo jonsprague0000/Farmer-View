@@ -55,16 +55,8 @@ import mapImage from "@assets/generated_images/clean_vector_map_with_location_pi
 
 interface DashboardProps {
   onLogout: () => void;
+  requests: any[];
 }
-
-// Mock Data
-const MOCK_REQUESTS = [
-  { date: "2024-06-01", id: "SO1001", status: "Complete" },
-  { date: "2024-07-02", id: "SO1002", status: "Complete" },
-  { date: "2023-06-05", id: "SO1003", status: "Complete" },
-  { date: "2024-08-15", id: "SO1004", status: "Pending" },
-  { date: "2024-08-20", id: "SO1005", status: "Scheduled" },
-];
 
 const formSchema = z.object({
   name: z.string().min(2, {
@@ -73,9 +65,9 @@ const formSchema = z.object({
   notes: z.string().optional(),
 });
 
-export default function Dashboard({ onLogout }: DashboardProps) {
+export default function Dashboard({ onLogout, requests: initialRequests }: DashboardProps) {
   const [, setLocation] = useLocation();
-  const [requests, setRequests] = useState(MOCK_REQUESTS);
+  const [requests] = useState(initialRequests);
   const [sortBy, setSortBy] = useState<"date" | "id" | "status">("date");
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
   const [showModal, setShowModal] = useState(false);
@@ -118,21 +110,10 @@ export default function Dashboard({ onLogout }: DashboardProps) {
   };
 
   function onSubmit(values: z.infer<typeof formSchema>) {
+    setShowModal(true);
     setTimeout(() => {
-      const newRequest = {
-        date: new Date().toISOString().split("T")[0],
-        id: `SO${1006 + requests.length}`,
-        status: "Pending",
-      };
-      
-      setRequests([newRequest, ...requests]);
-      setShowModal(true);
-      
-      form.reset({
-        name: "Hank Dawson",
-        notes: "",
-      });
-    }, 500);
+      setLocation("/request/new");
+    }, 1000);
   }
 
   return (
@@ -248,7 +229,11 @@ export default function Dashboard({ onLogout }: DashboardProps) {
                   <CardTitle className="text-xl font-heading">My Requests</CardTitle>
                   <CardDescription>Track your recent pickup history</CardDescription>
                 </div>
-                <Button size="sm" className="bg-primary hover:bg-primary/90 text-white shadow-sm whitespace-nowrap">
+                <Button 
+                  size="sm" 
+                  className="bg-primary hover:bg-primary/90 text-white shadow-sm whitespace-nowrap"
+                  onClick={() => setLocation("/request/new")}
+                >
                   <Plus className="mr-2 h-4 w-4" />
                   <span className="hidden sm:inline">New Request</span>
                   <span className="sm:hidden">New</span>
@@ -281,9 +266,13 @@ export default function Dashboard({ onLogout }: DashboardProps) {
                     </TableHeader>
                     <TableBody>
                       {sortedRequests.map((req) => (
-                        <TableRow key={req.id} className="hover:bg-muted/30 transition-colors">
+                        <TableRow 
+                          key={req.id} 
+                          className="hover:bg-muted/30 transition-colors cursor-pointer"
+                          onClick={() => setLocation(`/request/${req.id}`)}
+                        >
                           <TableCell className="font-medium text-muted-foreground">{req.date}</TableCell>
-                          <TableCell className="font-mono text-sm">{req.id}</TableCell>
+                          <TableCell className="font-mono text-sm text-primary hover:underline">{req.id}</TableCell>
                           <TableCell className="text-right">
                             <Badge 
                               variant={req.status === 'Complete' ? 'secondary' : req.status === 'Pending' ? 'outline' : 'default'}
@@ -393,9 +382,9 @@ export default function Dashboard({ onLogout }: DashboardProps) {
       <Dialog open={showModal} onOpenChange={setShowModal}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Request Submitted</DialogTitle>
+            <DialogTitle>Redirecting...</DialogTitle>
             <DialogDescription>
-              Hello world
+              Taking you to create a new request
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
